@@ -130,6 +130,36 @@ class MaintenanceTaskTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
+    def test_user_cannot_update_another_users_task(self):
+        self.client.login(username='otheruser', password='SafePass123!')
+
+        response = self.client.post(
+            reverse('maintenance:task_update', args=[self.task.pk]),
+            {
+                'task_name': 'Changed Task',
+                'description': 'Unauthorized change',
+                'category': 'Repair',
+                'due_date': '2026-12-20'
+            }
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+        self.task.refresh_from_db()
+        self.assertEqual(self.task.task_name, 'Clean Kitchen')
+
+    def test_user_cannot_delete_another_users_task(self):
+        self.client.login(username='otheruser', password='SafePass123!')
+
+        response = self.client.post(
+            reverse('maintenance:task_delete', args=[self.task.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.assertTrue(
+            MaintenanceTask.objects.filter(pk=self.task.pk).exists()
+        )
+
     def test_invalid_task_id_returns_404(self):
         self.client.login(username='homeuser', password='SafePass123!')
 
@@ -187,4 +217,3 @@ class MaintenanceTaskTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 405)
-        
