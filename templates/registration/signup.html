@@ -1,4 +1,6 @@
-{% extends 'base.html' %}{% block title %}Create account | HouseKeep{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Create account | HouseKeep{% endblock %}
+
 {% block content %}
 <div class="auth-layout">
     <section class="auth-aside">
@@ -20,7 +22,22 @@
             {% for field in form %}
                 <div class="mb-3">
                     <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
-                    {{ field }}
+
+                    {% if field.name == 'password1' or field.name == 'password2' %}
+                        <div class="password-wrapper" style="position: relative;">
+                            {{ field }}
+                            <button type="button"
+                                    class="toggle-password"
+                                    onclick="togglePassword('{{ field.id_for_label }}', this)"
+                                    aria-label="Show password"
+                                    style="position:absolute; right:12px; top:50%; transform:translateY(-50%); border:0; background:transparent; cursor:pointer;">
+                                <i class="bi bi-eye-slash"></i>
+                            </button>
+                        </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+
                     {% if field.help_text %}
                         <div class="form-text">{{ field.help_text }}</div>
                     {% endif %}
@@ -40,4 +57,23 @@
         <p class="form-switch">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
     </section>
 </div>
+
+<script>
+function togglePassword(fieldId, button) {
+    const passwordField = document.getElementById(fieldId);
+    const icon = button.querySelector('i');
+
+    if (passwordField.type === 'password') {
+        passwordField.type = 'text';
+        icon.classList.remove('bi-eye-slash');
+        icon.classList.add('bi-eye');
+        button.setAttribute('aria-label', 'Hide password');
+    } else {
+        passwordField.type = 'password';
+        icon.classList.remove('bi-eye');
+        icon.classList.add('bi-eye-slash');
+        button.setAttribute('aria-label', 'Show password');
+    }
+}
+</script>
 {% endblock %}
