@@ -85,7 +85,20 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STORAGES = {
     'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'BACKEND': 'storages.backends.s3.S3Storage',
+        'OPTIONS': {
+            'access_key': os.getenv('AWS_ACCESS_KEY_ID'),
+            'secret_key': os.getenv('AWS_SECRET_ACCESS_KEY'),
+            'bucket_name': os.getenv('AWS_STORAGE_BUCKET_NAME'),
+            'endpoint_url': os.getenv('AWS_S3_ENDPOINT_URL'),
+            'custom_domain': 'itwmezlnnnzpvvlrckaf.supabase.co/storage/v1/object/public/profile-photos',
+            'url_protocol': 'https:',
+            'region_name': os.getenv('AWS_S3_REGION_NAME'),
+            'addressing_style': 'path',
+            'querystring_auth': False,
+            'default_acl': None,
+            'file_overwrite': False,
+        },
     },
     'staticfiles': {
         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
