@@ -9,3 +9,6 @@ urlpatterns = [
     path('maintenance/', include('maintenance.urls')),
     path('', include('dashboard.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+handler404 = 'housekeep.views.custom_404'
+handler500 = 'housekeep.views.custom_500'
